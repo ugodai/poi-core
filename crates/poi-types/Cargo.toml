@@ -1,0 +1,8 @@
+[package]
+name = "poi-types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Foundational types and invariant verification interfaces for Proof of Invariant"
+
+[dependencies]
