@@ -1,39 +1,40 @@
 use core::fmt;
 
-use crate::proof::{Evidence, VerificationProof};
+use crate::{Evidence, InvariantId, VerificationResult};
 
-/// A rule that can evaluate evidence about a subject.
+/// A deterministic rule for evaluating evidence about a subject.
 ///
-/// Implementations define their own evidence and proof representations.
-/// The trait does not imply that a proof is cryptographic or that successful
-/// verification establishes consensus or finality.
+/// For identical invariant definitions and evidence, implementations are
+/// expected to return identical results.
 pub trait Invariant {
-    type Error: fmt::Debug + fmt::Display;
-
     /// Returns the stable identifier of this invariant definition.
-    fn id(&self) -> &crate::InvariantId;
+    fn id(&self) -> &InvariantId;
 
-    /// Evaluates evidence and returns a proof of the verification result.
-    fn verify(&self, evidence: &Evidence) -> Result<VerificationProof, Self::Error>;
+    /// Evaluates evidence against this invariant.
+    ///
+    /// A violation is a completed evaluation represented by
+    /// `VerificationStatus::Violated`, not an execution error.
+    /// Errors mean that evaluation could not be completed.
+    fn verify(&self, evidence: &Evidence) -> Result<VerificationResult, VerificationError>;
 }
 
-/// A generic error for callers that need to report verification failures.
+/// Errors that prevent an invariant from being evaluated.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum VerificationError {
     InvalidEvidence(String),
-    InvariantViolation(String),
     UnsupportedEvidence(String),
+    EvaluationFailed(String),
 }
 
 impl fmt::Display for VerificationError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidEvidence(message) => write!(formatter, "invalid evidence: {message}"),
-            Self::InvariantViolation(message) => {
-                write!(formatter, "invariant violation: {message}")
-            }
             Self::UnsupportedEvidence(message) => {
                 write!(formatter, "unsupported evidence: {message}")
+            }
+            Self::EvaluationFailed(message) => {
+                write!(formatter, "evaluation failed: {message}")
             }
         }
     }

@@ -17,23 +17,15 @@ impl Evidence {
     }
 }
 
-/// Outcome of evaluating evidence against an invariant.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum VerificationStatus {
-    Satisfied,
-    Violated,
-}
-
-/// A structured result produced by an invariant implementation.
+/// A structured artifact supporting an invariant evaluation.
 ///
-/// This is an application-level verification record, not a zero-knowledge
-/// proof, signature, or independently checkable cryptographic proof.
+/// This is not automatically a cryptographic proof, signature, or
+/// independently checkable certificate.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VerificationProof {
     pub invariant: InvariantId,
     pub subject: SubjectId,
     pub evidence: EvidenceId,
-    pub status: VerificationStatus,
     pub statement: String,
 }
 
@@ -42,14 +34,12 @@ impl VerificationProof {
         invariant: InvariantId,
         subject: SubjectId,
         evidence: EvidenceId,
-        status: VerificationStatus,
         statement: impl Into<String>,
     ) -> Self {
         Self {
             invariant,
             subject,
             evidence,
-            status,
             statement: statement.into(),
         }
     }
