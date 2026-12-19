@@ -1,0 +1,9 @@
+[package]
+name = "poi-invariants"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic invariant implementations for Proof of Invariant"
+
+[dependencies]
+poi-types = { path = "../poi-types" }

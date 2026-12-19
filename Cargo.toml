@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/poi-types"]
+members = ["crates/poi-types", "crates/poi-invariants"]
 
 [workspace.package]
 edition = "2021"
